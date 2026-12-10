@@ -96,6 +96,12 @@
     inset 0 1px 0 var(--glow-primary),
     inset 0 -1px 0 var(--glow-primary);
 }
+.onu-table-row.is-last-opened > td {
+  background: rgba(91, 141, 239, 0.22);
+}
+.onu-table-row.is-last-opened > td:first-child {
+  box-shadow: inset 3px 0 #8ab2ff;
+}
 .onu-table-truncate {
   min-width: 0;
   overflow: hidden;

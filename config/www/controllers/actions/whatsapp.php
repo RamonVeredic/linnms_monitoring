@@ -52,11 +52,8 @@ function handle_whatsapp_action(string $action): bool
         $result = linnms_whatsapp_action_request($uid, $action, $data);
         $code = (string)linnms_action_reason($result, 'internal');
         if (!empty($result['ok'])) {
-            $response = is_array($result['data'] ?? null) ? $result['data'] : [];
-            $message = toast_message(!empty($response['previously_enabled']) ? 'whatsapp.connection-saved' : 'whatsapp.saved-inactive',
-                ['provider' => (string)($response['provider_label'] ?? '')]);
             application_log_event($uid, 'WhatsApp', 'save_whatsapp_connection', 'success', linnms_log_message('success', 'whatsapp.connected'));
-            flash('success', $message);
+            flash('success', toast_message('whatsapp.connection-saved'));
         } elseif ($code === 'unsupported') flash('warning', toast_message('whatsapp.unavailable'));
         elseif ($code === 'provider_invalid') flash('error', toast_message('whatsapp.gateway-invalid'));
         elseif ($code === 'group_unsupported') flash('error', toast_message('whatsapp.groups-unsupported'));

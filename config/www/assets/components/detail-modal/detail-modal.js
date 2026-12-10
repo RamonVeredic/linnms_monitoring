@@ -176,7 +176,7 @@
       const t = (e, t, n) => {
           const a = document.createElement("button");
           ((a.type = "button"),
-            (a.className = "button secondary table-page-button"),
+            (a.className = `button ${e === "right" && !n ? "primary" : "secondary"} table-page-button`),
             (a.disabled = n),
             a.setAttribute(
               "aria-label",

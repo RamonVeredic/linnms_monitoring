@@ -147,6 +147,9 @@ function handle_onu_action(string $action): bool
         redirect('?page=onus');
     }
     $destination = '?page=view-onu&id=' . $rowId;
+    if (is_string($_GET['list_return'] ?? null)) {
+        $destination .= '&list_return=' . rawurlencode($_GET['list_return']);
+    }
     $data = linnms_onu_action_identity($_POST, $rowId);
 
     if ($action === 'update_onu_name') {

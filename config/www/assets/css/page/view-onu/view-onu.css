@@ -1,3 +1,6 @@
+.onu-detail-back {
+  margin-bottom: var(--space-3);
+}
 .onu-view {
   display: grid;
   gap: 14px;

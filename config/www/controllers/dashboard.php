@@ -101,7 +101,7 @@ function dashboard_read_data(int $userId, array $query): array
         'recentActivityDevice' => $activityDevice,
         'recentActivityDevices' => $activityDevices,
         'recentActivityUrl' => $activityUrl,
-        'recentActivityEmptyText' => $activitySearch !== '' || $activityDevice !== '' ? 'Tidak ditemukan.' : 'Belum ada aktivitas terbaru',
+        'recentActivityEmptyText' => $activitySearch !== '' || $activityDevice !== '' ? 'Tidak ditemukan.' : 'Belum ada aktivitas',
         'deviceRows' => $deviceRows,
         'deviceRowCount' => count($deviceRows),
     ];

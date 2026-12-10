@@ -38,12 +38,15 @@
   const filters = [...document.querySelectorAll('[data-table-filter="onusTable"]')];
   let timer, controller, sequence = 0;
   let currentPage = Number(table.dataset.onuPage) || 1;
+  let currentPageSize = Number(table.dataset.tablePageSize) || 50;
   let nextOffset = Number(table.dataset.onuNextOffset) || 0;
   let hasMore = table.dataset.onuHasMore === '1';
   let loading = false;
+  let restoringPosition = false;
   let canReuseRows = true;
   let activeFilters;
   const area = table.closest('.table-wrap');
+  const contentScroll = panel.closest('[data-app-content-scroll]');
   let previousScrollTop = area.scrollTop;
   let batchFailed = false;
   const header = document.querySelector('[data-onu-table-head]');
@@ -118,7 +121,7 @@
     if (append) {
       batchFailed = false;
       showBatchFeedback();
-      area.scrollTop = area.scrollHeight - area.clientHeight;
+      if (!restoringPosition) area.scrollTop = area.scrollHeight - area.clientHeight;
     } else {
       hasMore = false;
       if (!reuse) canReuseRows = false;
@@ -153,6 +156,7 @@
         return;
       }
       currentPage = Number(data.page) || 1;
+      if (pageSize) currentPageSize = Number(params.per) || currentPageSize;
       nextOffset = Number(data.next_offset) || 0;
       hasMore = data.has_more === true;
       if (append) {
@@ -201,7 +205,7 @@
     const scrollTop = area.scrollTop;
     const movingDown = scrollTop > previousScrollTop;
     previousScrollTop = scrollTop;
-    if (!movingDown || loading || batchFailed || !hasMore) return;
+    if (!movingDown || loading || restoringPosition || batchFailed || !hasMore) return;
 
     if (area.scrollHeight - scrollTop - area.clientHeight <= 2) {
       load(currentPage, false, true);
@@ -248,4 +252,73 @@
       : value;
   });
   activeFilters = { ...requestFilters(), q: search.value.trim() };
+  const openOnu = (event) => {
+    if (event.target.closest('a, button, input, select, textarea, label')) return;
+    const row = event.target.closest('.onu-table-row[data-href]');
+    if (!row) return;
+    event.preventDefault();
+    const returnParams = new URLSearchParams(activeFilters);
+    returnParams.set('p', String(currentPage));
+    returnParams.set('per', String(currentPageSize));
+    const position = [contentScroll.scrollTop, area.scrollTop, area.scrollLeft, nextOffset].map(value => Math.max(0, Math.round(value)));
+    returnParams.set('position', `onu-position-${position.join('-')}`);
+    const url = new URL(row.dataset.href, location.href);
+    url.searchParams.set('list_return', returnParams.toString());
+    location.assign(url);
+  };
+  body.addEventListener('click', openOnu);
+  body.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') openOnu(event);
+  });
+
+  const returnPosition = /^#onu-position-(\d{1,8})-(\d{1,8})-(\d{1,8})-(\d{1,4})(?:-([a-f0-9]{64}))?$/.exec(initial.hash);
+  if (returnPosition) {
+    const [, contentTop, tableTop, tableLeft, rowCount] = returnPosition.slice(0, 5).map(Number);
+    const rowReference = returnPosition[5];
+    const restorePosition = async () => {
+      restoringPosition = true;
+      const targetOffset = Math.min(rowCount, currentPageSize);
+      while (hasMore && nextOffset < targetOffset) {
+        const offset = nextOffset;
+        const pendingRequest = sequence + 1;
+        await load(currentPage, false, true);
+        if (sequence !== pendingRequest) {
+          restoringPosition = false;
+          return;
+        }
+        if (nextOffset <= offset) break;
+      }
+      const lastOpened = rowReference ? body.querySelector(`[data-onu-list-ref="${rowReference}"]`) : null;
+      if (lastOpened) {
+        lastOpened.classList.add('is-last-opened');
+        lastOpened.setAttribute('aria-label', `${lastOpened.getAttribute('aria-label')}. Terakhir dibuka`);
+      }
+      area.scrollTop = tableTop;
+      if (lastOpened) {
+        const rowBounds = lastOpened.getBoundingClientRect();
+        const tableBounds = area.getBoundingClientRect();
+        const visibleTop = tableBounds.top + area.clientTop;
+        const visibleBottom = visibleTop + area.clientHeight;
+        if (rowBounds.top < visibleTop || rowBounds.bottom > visibleBottom) {
+          area.scrollTop += rowBounds.top - visibleTop;
+        }
+      }
+      previousScrollTop = area.scrollTop;
+      area.scrollLeft = tableLeft;
+      if (header) header.scrollLeft = area.scrollLeft;
+      contentScroll.scrollTop = contentTop;
+      if (lastOpened) {
+        const rowBounds = lastOpened.getBoundingClientRect();
+        const visibleTop = contentScroll.getBoundingClientRect().top + contentScroll.clientTop;
+        const visibleBottom = visibleTop + contentScroll.clientHeight;
+        if (rowBounds.top < visibleTop || rowBounds.bottom > visibleBottom) {
+          const visibleCenter = (visibleTop + visibleBottom) / 2;
+          const rowCenter = (rowBounds.top + rowBounds.bottom) / 2;
+          contentScroll.scrollTop += rowCenter - visibleCenter;
+        }
+      }
+      restoringPosition = false;
+    };
+    requestAnimationFrame(restorePosition);
+  }
 })();

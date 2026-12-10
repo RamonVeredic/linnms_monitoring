@@ -389,7 +389,7 @@ function recent_activity_result(int $userId, array $query): array
         $activityDevice = (string)($activityRead['device'] ?? '');
         $recentActivityEmptyText = trim($activitySearch) !== '' || trim($activityDevice) !== ''
             || trim((string)($activityRead['category'] ?? '')) !== ''
-            ? 'Tidak ditemukan.' : 'Belum ada aktivitas terbaru';
+            ? 'Tidak ditemukan.' : 'Belum ada aktivitas';
         ob_start();
         require project_path('view', 'partials', 'dashboard', 'recent-activity.php');
         $html = (string)ob_get_clean();

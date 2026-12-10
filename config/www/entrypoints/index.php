@@ -535,7 +535,7 @@ if ($dashboardRead !== null) {
     $recentActivityPage = max(1, (int)($dashboardRead['recentActivityPage'] ?? 1));
     $recentEvents = (array)($dashboardRead['recentEvents'] ?? []);
     $recent = $recentEvents;
-    $recentActivityEmptyText = (string)($dashboardRead['recentActivityEmptyText'] ?? 'Belum ada aktivitas terbaru');
+    $recentActivityEmptyText = (string)($dashboardRead['recentActivityEmptyText'] ?? 'Belum ada aktivitas');
 } else {
     $recentActivitySearch = '';
     $recentActivityDevice = '';

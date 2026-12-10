@@ -46,6 +46,7 @@ $onus = $onus ?? [];
         };
     ?>
         <tr class="onu-table-row<?= $isOnline ? '' : ' onu-table-row-faint' ?>"
+            data-onu-list-ref="<?= h(onu_list_row_reference((int)$onu['id'])) ?>"
             data-onu-source="<?= h((string)($onu['source'] ?? 'api')) ?>"
             data-onu-olt-id="<?= (int)($onu['olt_id'] ?? 0) ?>"
             data-onu-index="<?= h((string)($onu['onu_index'] ?? '')) ?>"
@@ -63,9 +64,7 @@ $onus = $onus ?? [];
                 $stateLabel,
             ])) ?>"
             data-href="<?= h($viewUrl) ?>" tabindex="0" role="link"
-            aria-label="Lihat ONU <?= h($onuName) ?>"
-            onclick="if (!event.target.closest('a,button,input,select,textarea,label')) window.location.href=this.dataset.href"
-            onkeydown="if ((event.key==='Enter'||event.key===' ') && !event.target.closest('a,button,input,select,textarea,label')) { event.preventDefault(); window.location.href=this.dataset.href; }">
+            aria-label="Lihat ONU <?= h($onuName) ?>">
             <td>
                 <span class="text-primary fw-bold"><?= h(display_text($onu['olt_name'] ?? null)) ?></span>
             </td>

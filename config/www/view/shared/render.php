@@ -141,7 +141,7 @@ function render_numbered_pagination(array $config): void
                     <?php endif; ?>
                 <?php endforeach; ?>
             </ul>
-            <?php if ($page < $pages): ?><a class="button secondary table-page-button" href="<?= h($url($page + 1)) ?>"<?= $gotoAttr($page + 1) ?> aria-label="<?= h($label) ?> berikutnya"><i class="bi bi-chevron-right" aria-hidden="true"></i></a><?php else: ?><span class="button secondary table-page-button disabled" aria-hidden="true"><i class="bi bi-chevron-right" aria-hidden="true"></i></span><?php endif; ?>
+            <?php if ($page < $pages): ?><a class="button primary table-page-button" href="<?= h($url($page + 1)) ?>"<?= $gotoAttr($page + 1) ?> aria-label="<?= h($label) ?> berikutnya"><i class="bi bi-chevron-right" aria-hidden="true"></i></a><?php else: ?><span class="button secondary table-page-button disabled" aria-hidden="true"><i class="bi bi-chevron-right" aria-hidden="true"></i></span><?php endif; ?>
         </div>
     </div>
     <?php
